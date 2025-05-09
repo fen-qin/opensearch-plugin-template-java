@@ -11,39 +11,45 @@ import java.io.IOException;
 
 import org.opensearch.action.ActionRequest;
 import org.opensearch.action.ActionRequestValidationException;
-import org.opensearch.common.Nullable;
 import org.opensearch.core.common.io.stream.StreamInput;
 import org.opensearch.core.common.io.stream.StreamOutput;
 
-public class PutJudgmentRequest extends ActionRequest {
+public class PutUbiJudgmentRequest extends ActionRequest {
     private String name;
-    private String description;
+    private String type;
+    private String generator;
 
-    public PutJudgmentRequest(String name, String description) {
+    public PutUbiJudgmentRequest(String name, String type, String generator) {
         this.name = name;
-        this.description = description;
+        this.type = type;
+        this.generator = generator;
     }
 
-    public PutJudgmentRequest(StreamInput in) throws IOException {
+    public PutUbiJudgmentRequest(StreamInput in) throws IOException {
         super(in);
         this.name = in.readString();
-        this.description = in.readString();
+        this.type = in.readString();
+        this.generator = in.readString();
     }
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);
         out.writeString(name);
-        out.writeString(description);
+        out.writeString(type);
+        out.writeString(generator);
     }
 
     public String getName() {
         return name;
     }
 
-    @Nullable
-    public String getDescription() {
-        return description;
+    public String getType() {
+        return type;
+    }
+
+    public String getGenerator() {
+        return generator;
     }
 
     @Override

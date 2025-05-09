@@ -10,7 +10,6 @@ package org.opensearch.searchrelevance.rest;
 import static java.util.Collections.singletonList;
 import static org.opensearch.rest.RestRequest.Method.PUT;
 import static org.opensearch.searchrelevance.common.MetricsConstants.DEFAULTED_SEARCH_CONFIG_MAX_COUNT;
-import static org.opensearch.searchrelevance.common.MetricsConstants.JUDGMENT_IDS;
 import static org.opensearch.searchrelevance.common.MetricsConstants.MODEL_ID;
 import static org.opensearch.searchrelevance.common.PluginConstants.EXPERIMENTS_URI;
 
@@ -59,10 +58,10 @@ public class RestPutExperimentAction extends BaseRestHandler {
         XContentParser parser = request.contentParser();
         Map<String, Object> source = parser.map();
 
-        String index = (String) source.get("index");
         String querySetId = (String) source.get("querySetId");
         List<String> searchConfigurationList = ParserUtils.convertObjToList(source, "searchConfigurationList");
-        int k = (Integer) source.get("k");
+        int size = (Integer) source.get("size");
+        List<String> judgmentList = ParserUtils.convertObjToList(source, "judgmentList");
 
         String typeString = (String) source.get("type");
         ExperimentType type;
@@ -81,10 +80,11 @@ public class RestPutExperimentAction extends BaseRestHandler {
                         RestStatus.BAD_REQUEST
                     );
                 }
-                createRequest = new PutExperimentRequest(index, type, querySetId, searchConfigurationList, k);
+                createRequest = new PutExperimentRequest(type, querySetId, searchConfigurationList, size);
                 break;
             case LLM_EVALUATION:
                 String modelId = (String) source.get(MODEL_ID);
+
                 if (modelId == null) {
                     throw new SearchRelevanceException("modelId is required for LLM_EVALUATION", RestStatus.BAD_REQUEST);
                 }
@@ -94,12 +94,11 @@ public class RestPutExperimentAction extends BaseRestHandler {
                         RestStatus.BAD_REQUEST
                     );
                 }
-                createRequest = new PutLlmExperimentRequest(index, type, querySetId, searchConfigurationList, k, modelId);
+                createRequest = new PutLlmExperimentRequest(type, querySetId, searchConfigurationList, judgmentList, size, modelId);
                 break;
             case UBI_EVALUATION:
-                List<String> judgmentIds = ParserUtils.convertObjToList(source, JUDGMENT_IDS);
-                if (judgmentIds == null || judgmentIds.isEmpty()) {
-                    throw new SearchRelevanceException("judgmentIds are required for UBI_EVALUATION", RestStatus.BAD_REQUEST);
+                if (judgmentList == null || judgmentList.isEmpty()) {
+                    throw new SearchRelevanceException("judgmentList are required for UBI_EVALUATION", RestStatus.BAD_REQUEST);
                 }
                 if (searchConfigurationList.size() > DEFAULTED_SEARCH_CONFIG_MAX_COUNT) {
                     throw new SearchRelevanceException(
@@ -107,7 +106,7 @@ public class RestPutExperimentAction extends BaseRestHandler {
                         RestStatus.BAD_REQUEST
                     );
                 }
-                createRequest = new PutUbiExperimentRequest(index, type, querySetId, searchConfigurationList, k, judgmentIds);
+                createRequest = new PutUbiExperimentRequest(type, querySetId, searchConfigurationList, size, judgmentList);
                 break;
             default:
                 throw new SearchRelevanceException("Unsupported experiment type: " + type, RestStatus.BAD_REQUEST);

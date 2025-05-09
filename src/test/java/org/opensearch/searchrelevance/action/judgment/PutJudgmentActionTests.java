@@ -11,23 +11,24 @@ import java.io.IOException;
 
 import org.opensearch.common.io.stream.BytesStreamOutput;
 import org.opensearch.core.common.io.stream.StreamInput;
-import org.opensearch.searchrelevance.transport.judgment.PutJudgmentRequest;
+import org.opensearch.searchrelevance.transport.judgment.PutUbiJudgmentRequest;
 import org.opensearch.test.OpenSearchTestCase;
 
 public class PutJudgmentActionTests extends OpenSearchTestCase {
 
     public void testStreams() throws IOException {
-        PutJudgmentRequest request = new PutJudgmentRequest("name", "description");
+        PutUbiJudgmentRequest request = new PutUbiJudgmentRequest("name", "type", "generator");
         BytesStreamOutput output = new BytesStreamOutput();
         request.writeTo(output);
         StreamInput in = StreamInput.wrap(output.bytes().toBytesRef().bytes);
-        PutJudgmentRequest serialized = new PutJudgmentRequest(in);
+        PutUbiJudgmentRequest serialized = new PutUbiJudgmentRequest(in);
         assertEquals("name", serialized.getName());
-        assertEquals("description", serialized.getDescription());
+        assertEquals("type", serialized.getType());
+        assertEquals("generator", serialized.getGenerator());
     }
 
     public void testRequestValidation() {
-        PutJudgmentRequest request = new PutJudgmentRequest("name", "description");
+        PutUbiJudgmentRequest request = new PutUbiJudgmentRequest("name", "type", "generator");
         assertNull(request.validate());
     }
 }

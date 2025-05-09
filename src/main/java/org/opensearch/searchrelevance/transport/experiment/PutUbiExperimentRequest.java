@@ -17,32 +17,32 @@ import org.opensearch.searchrelevance.model.ExperimentType;
 import reactor.util.annotation.NonNull;
 
 public class PutUbiExperimentRequest extends PutExperimentRequest {
-    private final List<String> judgmentIds;
+    private final List<String> judgmentList;
 
     public PutUbiExperimentRequest(
-        @NonNull String index,
         @NonNull ExperimentType type,
         @NonNull String querySetId,
         @NonNull List<String> searchConfigurationList,
-        int k,
-        @NonNull List<String> judgmentIds
+        int size,
+        @NonNull List<String> judgmentList
     ) {
-        super(index, type, querySetId, searchConfigurationList, k);
-        this.judgmentIds = judgmentIds;
+        super(type, querySetId, searchConfigurationList, size);
+        this.judgmentList = judgmentList;
     }
 
     public PutUbiExperimentRequest(StreamInput in) throws IOException {
         super(in);
-        this.judgmentIds = in.readStringList();
+        this.judgmentList = in.readStringList();
     }
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);
-        out.writeStringArray(judgmentIds.toArray(new String[0]));
+        out.writeStringArray(judgmentList.toArray(new String[0]));
     }
 
-    public List<String> getJudgmentIds() {
-        return judgmentIds;
+    @Override
+    public List<String> getJudgmentList() {
+        return judgmentList;
     }
 }

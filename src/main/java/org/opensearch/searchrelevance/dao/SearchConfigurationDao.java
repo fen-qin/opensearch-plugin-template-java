@@ -123,7 +123,7 @@ public class SearchConfigurationDao {
     public void getSearchConfigsWithStepListener(
         List<String> searchConfigurationList,
         Map<String, Object> results,
-        StepListener<Map<String, Object>> stepListener
+        ActionListener<Map<String, Object>> stepListener
     ) {
         List<List<String>> indexAndQueryBodies = new ArrayList<>();
 

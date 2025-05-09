@@ -18,28 +18,38 @@ import reactor.util.annotation.NonNull;
 
 public class PutLlmExperimentRequest extends PutExperimentRequest {
     private final String modelId;
+    private final List<String> judgmentList;
 
     public PutLlmExperimentRequest(
-        @NonNull String index,
         @NonNull ExperimentType type,
         @NonNull String querySetId,
         @NonNull List<String> searchConfigurationList,
-        int k,
+        List<String> judgmentList,
+        int size,
         @NonNull String modelId
     ) {
-        super(index, type, querySetId, searchConfigurationList, k);
+        super(type, querySetId, searchConfigurationList, size);
         this.modelId = modelId;
+        this.judgmentList = judgmentList;
     }
 
     public PutLlmExperimentRequest(StreamInput in) throws IOException {
         super(in);
         this.modelId = in.readString();
+        this.judgmentList = in.readOptionalStringList();
     }
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);
         out.writeString(modelId);
+        out.writeOptionalStringArray(judgmentList.toArray(new String[0]));
+
+    }
+
+    @Override
+    public List<String> getJudgmentList() {
+        return judgmentList;
     }
 
     public String getModelId() {

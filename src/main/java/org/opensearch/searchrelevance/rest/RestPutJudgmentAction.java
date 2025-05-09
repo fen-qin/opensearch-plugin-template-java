@@ -26,7 +26,7 @@ import org.opensearch.rest.BaseRestHandler;
 import org.opensearch.rest.BytesRestResponse;
 import org.opensearch.rest.RestRequest;
 import org.opensearch.searchrelevance.transport.judgment.PutJudgmentAction;
-import org.opensearch.searchrelevance.transport.judgment.PutJudgmentRequest;
+import org.opensearch.searchrelevance.transport.judgment.PutUbiJudgmentRequest;
 import org.opensearch.transport.client.node.NodeClient;
 
 /**
@@ -52,9 +52,11 @@ public class RestPutJudgmentAction extends BaseRestHandler {
         Map<String, Object> source = parser.map();
 
         String name = (String) source.get("name");
-        String description = (String) source.get("description");
+        // TODO: only supports UBI judgments creation via API
+        String type = (String) source.get("type");
+        String generator = (String) source.get("generator");
 
-        PutJudgmentRequest createRequest = new PutJudgmentRequest(name, description);
+        PutUbiJudgmentRequest createRequest = new PutUbiJudgmentRequest(name, type, generator);
 
         return channel -> client.execute(PutJudgmentAction.INSTANCE, createRequest, new ActionListener<IndexResponse>() {
             @Override
